@@ -10,6 +10,18 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: stats
+    description: Overview statistics
+  - name: agents
+    description: AI agent operations
+  - name: categories
+    description: Category operations
+  - name: news
+    description: News feed
+  - name: rankings
+    description: Weekly rankings
+  - name: search
+    description: Global search
 paths:
   /healthz:
     get:
@@ -24,8 +36,230 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Home page live statistics
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{slug}:
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: Get a category with its agents
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Category detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryDetail"
+        "404":
+          description: Not found
+
+  /agents:
+    get:
+      operationId: listAgents
+      tags: [agents]
+      summary: List AI agents with sorting and filtering
+      parameters:
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum:
+              [trendScore, githubStars, weeklyGrowthPct, communityScore, searchPopularity]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: trendStatus
+          in: query
+          schema:
+            type: string
+            enum: [rising, stable, falling]
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of agents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentSummary"
+
+  /agents/{slug}:
+    get:
+      operationId: getAgent
+      tags: [agents]
+      summary: Get full agent detail
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Agent detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentDetail"
+        "404":
+          description: Not found
+
+  /agents/{slug}/trends/{range}:
+    get:
+      operationId: getAgentTrends
+      tags: [agents]
+      summary: Get time series trend data for an agent
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: range
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/TrendRange"
+      responses:
+        "200":
+          description: Trend points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+        "404":
+          description: Not found
+
+  /compare:
+    get:
+      operationId: compareAgents
+      tags: [agents]
+      summary: Compare multiple agents side by side
+      parameters:
+        - name: slugs
+          in: query
+          required: true
+          description: Comma-separated list of agent slugs
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Comparison result
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentDetail"
+
+  /rankings/weekly:
+    get:
+      operationId: getWeeklyRankings
+      tags: [rankings]
+      summary: Weekly ranking leaderboards
+      responses:
+        "200":
+          description: Weekly rankings across several metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyRankings"
+
+  /news:
+    get:
+      operationId: listNews
+      tags: [news]
+      summary: Latest news feed
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [release, funding, feature, github_release, industry]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: News items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsItem"
+
+  /search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Global search with autocomplete
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
 components:
   schemas:
+    TrendRange:
+      type: string
+      enum: [7d, 30d, 90d, 1y, all]
+      default: 30d
+
     HealthStatus:
       type: object
       properties:
@@ -34,3 +268,237 @@ components:
       required:
         - status
 
+    StatsOverview:
+      type: object
+      properties:
+        totalAgents:
+          type: integer
+        trendingToday:
+          type: integer
+        risingThisWeek:
+          type: integer
+        totalGithubStars:
+          type: integer
+        activeDevelopers:
+          type: integer
+      required:
+        [totalAgents, trendingToday, risingThisWeek, totalGithubStars, activeDevelopers]
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        agentCount:
+          type: integer
+      required: [id, slug, name, description, agentCount]
+
+    CategoryDetail:
+      allOf:
+        - $ref: "#/components/schemas/Category"
+        - type: object
+          properties:
+            agents:
+              type: array
+              items:
+                $ref: "#/components/schemas/AgentSummary"
+          required: [agents]
+
+    AgentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        logoUrl:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        trendStatus:
+          type: string
+          enum: [rising, stable, falling]
+        trendScore:
+          type: number
+        weeklyGrowthPct:
+          type: number
+        githubStars:
+          type: integer
+        communityScore:
+          type: number
+        searchPopularity:
+          type: number
+        rank:
+          type: integer
+      required:
+        [
+          id,
+          slug,
+          name,
+          logoUrl,
+          category,
+          description,
+          trendStatus,
+          trendScore,
+          weeklyGrowthPct,
+          githubStars,
+          communityScore,
+          searchPopularity,
+          rank,
+        ]
+
+    AgentDetail:
+      allOf:
+        - $ref: "#/components/schemas/AgentSummary"
+        - type: object
+          properties:
+            website:
+              type: string
+            githubUrl:
+              type: string
+            docsUrl:
+              type: string
+            creator:
+              type: string
+            license:
+              type: string
+            language:
+              type: string
+            releaseDate:
+              type: string
+            forks:
+              type: integer
+            contributors:
+              type: integer
+            releases:
+              type: integer
+            openIssues:
+              type: integer
+            monthlyDownloads:
+              type: integer
+            redditMentions:
+              type: integer
+            hackerNewsMentions:
+              type: integer
+            productHuntVotes:
+              type: integer
+            healthScore:
+              type: number
+          required:
+            [
+              website,
+              githubUrl,
+              docsUrl,
+              creator,
+              license,
+              language,
+              releaseDate,
+              forks,
+              contributors,
+              releases,
+              openIssues,
+              monthlyDownloads,
+              redditMentions,
+              hackerNewsMentions,
+              productHuntVotes,
+              healthScore,
+            ]
+
+    TrendPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        popularity:
+          type: number
+        githubStars:
+          type: integer
+        communityScore:
+          type: number
+        searchInterest:
+          type: number
+      required: [date, popularity, githubStars, communityScore, searchInterest]
+
+    WeeklyRankings:
+      type: object
+      properties:
+        fastestGrowing:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+        mostPopular:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+        mostStarred:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+        mostDiscussed:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+        biggestWeeklyGain:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+        biggestWeeklyDrop:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+      required:
+        [
+          fastestGrowing,
+          mostPopular,
+          mostStarred,
+          mostDiscussed,
+          biggestWeeklyGain,
+          biggestWeeklyDrop,
+        ]
+
+    NewsItem:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [release, funding, feature, github_release, industry]
+        title:
+          type: string
+        summary:
+          type: string
+        agentSlug:
+          type: string
+          nullable: true
+        agentName:
+          type: string
+          nullable: true
+        publishedAt:
+          type: string
+        url:
+          type: string
+      required: [id, type, title, summary, agentSlug, agentName, publishedAt, url]
+
+    SearchResults:
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentSummary"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+      required: [agents, categories]

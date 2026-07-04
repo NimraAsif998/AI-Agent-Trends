@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AI Agent Trends"
+version = "1.0.0"
+id = "artifacts/ai-agent-trends"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22834
+
+[services.development]
+run = "pnpm --filter @workspace/ai-agent-trends run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ai-agent-trends", "run", "build" ]
+publicDir = "artifacts/ai-agent-trends/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22834"
+BASE_PATH = "/"

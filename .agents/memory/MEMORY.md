@@ -1,0 +1,1 @@
+- [Orval path/query param collision](orval-path-query-collision.md) — path param + $ref query param on same OpenAPI op causes TS2308; move the $ref param into the path instead.

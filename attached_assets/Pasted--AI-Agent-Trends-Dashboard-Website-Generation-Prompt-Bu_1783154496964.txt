@@ -1,0 +1,279 @@
+# AI Agent Trends Dashboard – Website Generation Prompt
+
+Build a modern, responsive, and visually stunning web application called **AI Agent Trends**. The website should track, analyze, and visualize the popularity and growth of AI agents across multiple platforms in real time.
+
+## Theme
+
+Create a premium SaaS-style interface with a clean, futuristic AI design.
+
+* Dark mode by default
+* Glassmorphism UI
+* Blue, Purple, and Cyan gradient accents
+* Smooth animations
+* Responsive on Desktop, Tablet, and Mobile
+* Fast loading
+* Modern typography
+* Professional dashboard layout
+
+---
+
+# Home Page
+
+Create a hero section with the title:
+
+**Discover the World's Fastest Growing AI Agents**
+
+Subtitle:
+
+Track the popularity, growth, GitHub activity, search trends, and community engagement of AI agents in one place.
+
+Add a CTA button:
+
+**Explore Trends**
+
+Display live statistics cards:
+
+* Total AI Agents
+* Trending Today
+* Rising This Week
+* Total GitHub Stars
+* Active Developers
+
+---
+
+# Trending Leaderboard
+
+Create a leaderboard showing:
+
+* Rank
+* AI Agent Name
+* Logo
+* Category
+* Trend Status (Rising, Stable, Falling)
+* Trend Score (0–100)
+* Weekly Growth %
+* GitHub Stars
+* Community Score
+
+Use colored badges:
+
+🟢 Rising
+
+🟡 Stable
+
+🔴 Falling
+
+Allow sorting by:
+
+* Trend Score
+* GitHub Stars
+* Weekly Growth
+* Community Activity
+* Search Popularity
+
+---
+
+# AI Agent Detail Page
+
+Each AI Agent should have its own profile page.
+
+Include:
+
+* Logo
+* Name
+* Description
+* Website
+* GitHub Repository
+* Documentation
+* Creator
+* License
+* Programming Language
+* Release Date
+
+Charts for:
+
+* Popularity Over Time
+* GitHub Stars Growth
+* Community Growth
+* Search Interest
+
+Metrics:
+
+* GitHub Stars
+* Forks
+* Contributors
+* Releases
+* Open Issues
+* Monthly Downloads
+* Reddit Mentions
+* Hacker News Mentions
+* Product Hunt Votes
+
+Show an overall **AI Health Score** out of 100.
+
+---
+
+# Compare AI Agents
+
+Allow users to compare multiple AI agents side by side.
+
+Comparison should include:
+
+* GitHub Stars
+* Community Score
+* Growth Rate
+* Search Popularity
+* Programming Language
+* License
+* Open Source Status
+* Last Update
+* Documentation Quality
+
+---
+
+# Categories
+
+Include categories such as:
+
+* Coding Agents
+* Research Agents
+* Automation Agents
+* Browser Agents
+* Customer Support Agents
+* Sales Agents
+* Marketing Agents
+* Finance Agents
+* Healthcare Agents
+* Multi-Agent Frameworks
+
+Each category should have its own page.
+
+---
+
+# Analytics Dashboard
+
+Display interactive charts for:
+
+* Daily Growth
+* Weekly Growth
+* Monthly Growth
+* GitHub Stars
+* Google Search Interest
+* Community Mentions
+* Release Frequency
+* Developer Activity
+
+Include filters:
+
+* Last 7 Days
+* Last 30 Days
+* Last 90 Days
+* Last Year
+* All Time
+
+---
+
+# Search
+
+Implement a global search with autocomplete.
+
+Allow searching by:
+
+* AI Agent Name
+* Company
+* Category
+* Programming Language
+
+---
+
+# Latest News
+
+Create a news section displaying:
+
+* New Releases
+* Funding News
+* Feature Updates
+* GitHub Releases
+* AI Industry News
+
+---
+
+# Weekly Rankings
+
+Display:
+
+* Fastest Growing
+* Most Popular
+* Most Starred
+* Most Discussed
+* Biggest Weekly Gain
+* Biggest Weekly Drop
+
+---
+
+# API Integration
+
+Design the backend so data can be fetched automatically from:
+
+* GitHub API
+* Google Trends
+* Reddit API
+* Product Hunt API
+* Hacker News API
+* Hugging Face
+* PyPI
+* npm Registry
+* YouTube API
+
+Cache data and refresh automatically every few hours.
+
+---
+
+# Tech Stack
+
+Frontend:
+
+* Next.js
+* React
+* TypeScript
+* Tailwind CSS
+* shadcn/ui
+* Framer Motion
+* Recharts
+
+Backend:
+
+* FastAPI
+* PostgreSQL
+* Redis
+* REST API
+
+Authentication:
+
+* Clerk or Auth.js
+
+Deployment:
+
+* Vercel (Frontend)
+* Railway or Render (Backend)
+
+---
+
+# Extra Features
+
+* Dark/Light Mode
+* Bookmark AI Agents
+* Share Pages
+* Export Reports (PDF/CSV)
+* Email Newsletter
+* Trending Notifications
+* Responsive Dashboard
+* SEO Optimized
+* Performance Optimized
+* Accessible Design
+
+---
+
+# Overall Goal
+
+The final website should look like a premium analytics platform similar to Stripe Dashboard, Linear, Vercel, or GitHub Insights, with interactive charts, real-time statistics, powerful search, and a polished user experience. It should feel like the definitive destination for tracking AI agent trends worldwide.
