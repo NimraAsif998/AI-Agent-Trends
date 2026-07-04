@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useListNews, getListNewsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,17 +6,43 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "wouter";
-import { Newspaper, ExternalLink, Tag } from "lucide-react";
-import type { ListNewsType } from "@workspace/api-client-react";
+import { Newspaper, ExternalLink, Tag, Loader2 } from "lucide-react";
+import type { ListNewsType, NewsItem } from "@workspace/api-client-react";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+
+const PAGE_SIZE = 10;
 
 export default function News() {
   const [type, setType] = useState<ListNewsType | "all">("all");
-  
-  const queryParams = type !== "all" ? { type: type as ListNewsType } : {};
+  const [offset, setOffset] = useState(0);
+  const [items, setItems] = useState<NewsItem[]>([]);
+  const [hasMore, setHasMore] = useState(true);
 
-  const { data: news, isLoading } = useListNews(queryParams, {
-    query: { queryKey: getListNewsQueryKey(queryParams) }
+  const baseParams = type !== "all" ? { type: type as ListNewsType } : {};
+  const queryParams = { ...baseParams, limit: PAGE_SIZE, offset };
+
+  const { data: news, isLoading, isFetching } = useListNews(queryParams, {
+    query: { queryKey: getListNewsQueryKey(queryParams) },
   });
+
+  useEffect(() => {
+    setOffset(0);
+    setItems([]);
+    setHasMore(true);
+  }, [type]);
+
+  useEffect(() => {
+    if (!news) return;
+    setItems((prev) => (offset === 0 ? news : [...prev, ...news]));
+    setHasMore(news.length === PAGE_SIZE);
+  }, [news, offset]);
+
+  const loadMore = useCallback(() => {
+    if (isFetching || !hasMore) return;
+    setOffset((prev) => prev + PAGE_SIZE);
+  }, [isFetching, hasMore]);
+
+  const sentinelRef = useInfiniteScroll(loadMore, hasMore && !isLoading);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -42,14 +68,14 @@ export default function News() {
       </div>
 
       <div className="space-y-4">
-        {isLoading ? (
+        {isLoading && offset === 0 ? (
           Array(5).fill(0).map((_, i) => (
             <Skeleton key={i} className="h-32 w-full rounded-xl" />
           ))
-        ) : news?.length === 0 ? (
+        ) : items.length === 0 ? (
           <div className="text-center py-20 text-muted-foreground">No news found for this filter.</div>
         ) : (
-          news?.map(item => (
+          items.map(item => (
             <Card key={item.id} className="bg-card/50 border border-border backdrop-blur-sm hover:border-primary/30 transition-colors">
               <CardContent className="p-6">
                 <div className="flex flex-col gap-3">
@@ -84,6 +110,16 @@ export default function News() {
               </CardContent>
             </Card>
           ))
+        )}
+        {hasMore && items.length > 0 && (
+          <div ref={sentinelRef} className="flex items-center justify-center py-6">
+            {isFetching && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Loading more news...
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

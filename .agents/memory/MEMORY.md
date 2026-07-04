@@ -1,1 +1,2 @@
 - [Orval path/query param collision](orval-path-query-collision.md) — path param + $ref query param on same OpenAPI op causes TS2308; move the $ref param into the path instead.
+- [Orval manual infinite scroll](orval-manual-infinite-scroll.md) — Orval hooks here are plain useQuery, not useInfiniteQuery; do manual offset accumulation + IntersectionObserver instead.

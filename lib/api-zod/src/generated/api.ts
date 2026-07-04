@@ -82,7 +82,8 @@ export const ListAgentsQueryParams = zod.object({
   "category": zod.coerce.string().optional(),
   "trendStatus": zod.enum(['rising', 'stable', 'falling']).optional(),
   "q": zod.coerce.string().optional(),
-  "limit": zod.coerce.number().optional()
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
 })
 
 export const ListAgentsResponseItem = zod.object({
@@ -308,7 +309,8 @@ export const GetWeeklyRankingsResponse = zod.object({
  */
 export const ListNewsQueryParams = zod.object({
   "type": zod.enum(['release', 'funding', 'feature', 'github_release', 'industry']).optional(),
-  "limit": zod.coerce.number().optional()
+  "limit": zod.coerce.number().optional(),
+  "offset": zod.coerce.number().optional()
 })
 
 export const ListNewsResponseItem = zod.object({

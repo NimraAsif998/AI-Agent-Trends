@@ -35,7 +35,7 @@ router.get("/agents", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const { sortBy, category, trendStatus, q, limit } = params.data;
+  const { sortBy, category, trendStatus, q, limit, offset } = params.data;
 
   const conditions = [];
   if (category) conditions.push(eq(agentsTable.categorySlug, category));
@@ -53,7 +53,8 @@ router.get("/agents", async (req, res): Promise<void> => {
     .from(agentsTable)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(sortColumn))
-    .limit(limit ?? 100);
+    .limit(limit ?? 100)
+    .offset(offset ?? 0);
 
   const rankMap = await getRankMap();
 

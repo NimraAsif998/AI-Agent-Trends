@@ -14,4 +14,5 @@ category?: string;
 trendStatus?: ListAgentsTrendStatus;
 q?: string;
 limit?: number;
+offset?: number;
 };

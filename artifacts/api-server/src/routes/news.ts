@@ -11,7 +11,7 @@ router.get("/news", async (req, res): Promise<void> => {
     res.status(400).json({ error: params.error.message });
     return;
   }
-  const { type, limit } = params.data;
+  const { type, limit, offset } = params.data;
 
   const rows = await db
     .select({
@@ -28,7 +28,8 @@ router.get("/news", async (req, res): Promise<void> => {
     .leftJoin(agentsTable, eq(agentsTable.slug, newsItemsTable.agentSlug))
     .where(type ? and(eq(newsItemsTable.type, type)) : undefined)
     .orderBy(desc(newsItemsTable.publishedAt))
-    .limit(limit ?? 50);
+    .limit(limit ?? 50)
+    .offset(offset ?? 0);
 
   res.json(
     ListNewsResponse.parse(

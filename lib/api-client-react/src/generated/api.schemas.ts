@@ -134,6 +134,7 @@ category?: string;
 trendStatus?: ListAgentsTrendStatus;
 q?: string;
 limit?: number;
+offset?: number;
 };
 
 export type ListAgentsSortBy = typeof ListAgentsSortBy[keyof typeof ListAgentsSortBy];
@@ -166,6 +167,7 @@ slugs: string;
 export type ListNewsParams = {
 type?: ListNewsType;
 limit?: number;
+offset?: number;
 };
 
 export type ListNewsType = typeof ListNewsType[keyof typeof ListNewsType];

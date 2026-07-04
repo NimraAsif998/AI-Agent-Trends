@@ -115,6 +115,10 @@ paths:
           in: query
           schema:
             type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
       responses:
         "200":
           description: List of agents
@@ -221,6 +225,10 @@ paths:
             type: string
             enum: [release, funding, feature, github_release, industry]
         - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
           in: query
           schema:
             type: integer

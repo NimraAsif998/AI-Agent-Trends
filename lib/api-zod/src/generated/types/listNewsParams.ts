@@ -10,4 +10,5 @@ import type { ListNewsType } from './listNewsType';
 export type ListNewsParams = {
 type?: ListNewsType;
 limit?: number;
+offset?: number;
 };

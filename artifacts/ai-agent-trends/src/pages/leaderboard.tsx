@@ -1,27 +1,54 @@
-import { useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useListAgents, getListAgentsQueryKey } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrendBadge } from "@/components/shared/TrendBadge";
-import { Search } from "lucide-react";
-import type { ListAgentsSortBy, ListAgentsTrendStatus } from "@workspace/api-client-react";
+import { Search, Loader2 } from "lucide-react";
+import type { AgentSummary, ListAgentsSortBy, ListAgentsTrendStatus } from "@workspace/api-client-react";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+
+const PAGE_SIZE = 20;
 
 export default function Leaderboard() {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<ListAgentsSortBy>("trendScore");
   const [trendStatus, setTrendStatus] = useState<ListAgentsTrendStatus | "all">("all");
+  const [offset, setOffset] = useState(0);
+  const [items, setItems] = useState<AgentSummary[]>([]);
+  const [hasMore, setHasMore] = useState(true);
 
-  const queryParams = {
+  const baseParams = {
     ...(search ? { q: search } : {}),
     ...(sortBy ? { sortBy } : {}),
-    ...(trendStatus && trendStatus !== "all" ? { trendStatus: trendStatus as ListAgentsTrendStatus } : {})
+    ...(trendStatus && trendStatus !== "all" ? { trendStatus: trendStatus as ListAgentsTrendStatus } : {}),
   };
 
-  const { data: agents, isLoading } = useListAgents(queryParams, {
-    query: { queryKey: getListAgentsQueryKey(queryParams) }
+  const queryParams = { ...baseParams, limit: PAGE_SIZE, offset };
+
+  const { data: agents, isLoading, isFetching } = useListAgents(queryParams, {
+    query: { queryKey: getListAgentsQueryKey(queryParams) },
   });
+
+  useEffect(() => {
+    setOffset(0);
+    setItems([]);
+    setHasMore(true);
+  }, [search, sortBy, trendStatus]);
+
+  useEffect(() => {
+    if (!agents) return;
+    setItems((prev) => (offset === 0 ? agents : [...prev, ...agents]));
+    setHasMore(agents.length === PAGE_SIZE);
+  }, [agents, offset]);
+
+  const loadMore = useCallback(() => {
+    if (isFetching || !hasMore) return;
+    setOffset((prev) => prev + PAGE_SIZE);
+  }, [isFetching, hasMore]);
+
+  const sentinelRef = useInfiniteScroll(loadMore, hasMore && !isLoading);
 
   return (
     <div className="space-y-6">
@@ -82,14 +109,14 @@ export default function Leaderboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {isLoading ? (
+              {isLoading && offset === 0 ? (
                 Array(10).fill(0).map((_, i) => (
                   <tr key={i}>
                     <td colSpan={6} className="px-6 py-4"><Skeleton className="h-10 w-full" /></td>
                   </tr>
                 ))
               ) : (
-                agents?.map((agent, index) => (
+                items.map((agent, index) => (
                   <tr key={agent.id} className="hover:bg-white/5 transition-colors group">
                     <td className="px-6 py-4 font-medium text-muted-foreground w-16 text-center">#{index + 1}</td>
                     <td className="px-6 py-4">
@@ -126,9 +153,19 @@ export default function Leaderboard() {
               )}
             </tbody>
           </table>
-          {!isLoading && agents?.length === 0 && (
+          {!isLoading && items.length === 0 && (
             <div className="p-12 text-center text-muted-foreground">
               No agents found matching your criteria.
+            </div>
+          )}
+          {hasMore && items.length > 0 && (
+            <div ref={sentinelRef} className="flex items-center justify-center py-6">
+              {isFetching && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Loading more agents...
+                </div>
+              )}
             </div>
           )}
         </div>
